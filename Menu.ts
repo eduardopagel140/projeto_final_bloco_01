@@ -1,73 +1,141 @@
 import readlinesync = require("readline-sync");
+import { colors } from "./src/util/Colors";
+import { Controller } from "./src/controller/Controller";
+import { Principal } from "./src/model/Principal";
+import { Estendida } from "./src/model/Estendida";
 
 export function main() {
 
-    let opcao: number;
+    let controller: Controller = new Controller();
+
+    let opcao, codigo, quantidade, valor: number;
+    let nome, tamanho: string;
+    const tipos = ['Principal', 'Estendida'];
 
     while (true) {
 
-        console.log("*****************************************************");
-        console.log("                                                     ");
-        console.log("                   LOJA ESCOTEIRA                    ");
-        console.log("                                                     ");
-        console.log("*****************************************************");
-        console.log("                                                     ");
-        console.log("            1 - Adicionar Produto                    ");
-        console.log("            2 - Listar todos Produtos                ");
-        console.log("            3 - Buscar Produto por código            ");
-        console.log("            4 - Atualizar Dados do Produto           ");
-        console.log("            5 - Excluir Produto                      ");
-        console.log("            6 - Sair do Sistema                      ");
-        console.log("                                                     ");
-        console.log("*****************************************************");
-        console.log("                                                     ");
+        try {
 
-        console.log("Entre com a opção desejada: ");
-        opcao = readlinesync.questionInt("");
+            console.log(colors.bg.black, colors.fg.yellow,
+                "*****************************************************");
+            console.log("                    LOJA ESCOTEIRA                   ");
+            console.log("*****************************************************");
+            console.log("                                                     ");
+            console.log("   1 - Adicionar Produto                             ");
+            console.log("   2 - Listar todos os Produtos                      ");
+            console.log("   3 - Consultar Produto por Código                  ");
+            console.log("   4 - Atualizar Produto                             ");
+            console.log("   5 - Excluir Produto                               ");
+            console.log("   6 - Sair                                          ");
+            console.log("                                                     ");
+            console.log("*****************************************************");
+            console.log(colors.reset);
 
-        if (opcao == 9) {
-            console.log("\nLoja Escoteira - Sempre Alerta!");
-            sobre();
-            process.exit(0);
-        }
+            console.log("Entre com a opção desejada:");
+            opcao = readlinesync.questionInt("");
 
-        switch (opcao) {
-            case 1:
-                console.log("\n\nAdicionar Produto\n\n");
+            if (opcao === 6) {
+                console.log(colors.fg.greenstrong, "\nLoja Escoteira - Sempre Aletra!");
+                sobre();
+                console.log(colors.reset);
+                process.exit(0);
+            }
 
-                break;
-            case 2:
-                console.log("\n\nListar todos Produtos\n\n");
+            switch (opcao) {
+                case 1:
+                    console.log(colors.fg.whitestrong, "\nAdicionar Produto\n", colors.reset);
 
-                break;
-            case 3:
-                console.log("\n\nConsultar dados do Produto - por número\n\n");
+                    nome = readlinesync.question("Nome do Produto: ");
+                    quantidade = readlinesync.questionInt("Quantidade: ");
+                    valor = readlinesync.questionFloat("Valor (R$): ");
 
-                break;
-            case 4:
-                console.log("\n\nAtualizar dados do Produto\n\n");
+                    let tipo = readlinesync.keyInSelect(tipos, "\nEscolha o tipo:", { cancel: false });
 
-                break;
-            case 5:
-                console.log("\n\nExcluir um Produto\n\n");
+                    if (tipo === 0) {
+                        controller.cadastrar(
+                            new Estendida(controller.gerarCodigo(), nome, quantidade, valor, "Único")
+                        );
+                    } else {
+                        tamanho = readlinesync.question("Tamanho: ");
+                        controller.cadastrar(
+                            new Estendida(controller.gerarCodigo(), nome, quantidade, valor, tamanho)
+                        );
+                    }
 
-                break;
-            default:
-                console.log("\nOpção Inválida!\n");
+                    keyPress();
+                    break;
 
-                break;
+                case 2:
+                    console.log(colors.fg.whitestrong, "\nListar Produtos\n", colors.reset);
+                    controller.listarTodos();
+                    keyPress();
+                    break;
+
+                case 3:
+                    console.log(colors.fg.whitestrong, "\nConsultar Produto\n", colors.reset);
+                    codigo = readlinesync.questionInt("Código: ");
+                    controller.procurarPorCodigo(codigo);
+                    keyPress();
+                    break;
+
+                case 4:
+                    console.log(colors.fg.whitestrong, "\nAtualizar Produto\n", colors.reset);
+
+                    codigo = readlinesync.questionInt("Código: ");
+                    let p = controller.buscarNoArray(codigo);
+
+                    if (p != null) {
+                        nome = readlinesync.question("Novo nome: ");
+                        quantidade = readlinesync.questionInt("Nova quantidade: ");
+                        valor = readlinesync.questionFloat("Novo valor (R$): ");
+
+                        if (p instanceof Estendida) {
+                            tamanho = readlinesync.question("Novo tamanho: ");
+                            controller.atualizar(
+                                new Estendida(codigo, nome, quantidade, valor, tamanho)
+                            );
+                        } else {
+                            controller.atualizar(
+                                new Estendida(codigo, nome, quantidade, valor, "Único")
+                            );
+                        }
+                    } else {
+                        console.log(colors.fg.red, "Produto não encontrado!", colors.reset);
+                    }
+
+                    keyPress();
+                    break;
+
+                case 5:
+                    console.log(colors.fg.whitestrong, "\nExcluir Produto\n", colors.reset);
+                    codigo = readlinesync.questionInt("Código: ");
+                    controller.deletar(codigo);
+                    keyPress();
+                    break;
+
+                default:
+                    console.log(colors.fg.red, "\nOpção inválida!", colors.reset);
+                    keyPress();
+                    break;
+            }
+
+        } catch (error) {
+            console.log(colors.fg.red, "\nErro inesperado:", error, colors.reset);
         }
     }
-
 }
 
-/* Função com os dados da pessoa desenvolvedora */
-export function sobre(): void {
+function sobre() {
     console.log("\n*****************************************************");
-    console.log("Projeto Desenvolvido por: ");
-    console.log("Eduardo Pagel - eduardo_pagel@hotmail.com");
+    console.log("Projeto Desenvolvido por: Eduardo Pagel");
     console.log("github.com/eduardopagel140");
     console.log("*****************************************************");
+}
+
+function keyPress(): void {
+    console.log(colors.reset, "");
+    console.log("\nPressione ENTER para continuar...");
+    readlinesync.prompt();
 }
 
 main();
