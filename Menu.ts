@@ -10,7 +10,7 @@ export function main() {
 
     let opcao, codigo, quantidade, valor: number;
     let nome, tamanho: string;
-    const tipos = ['Principal', 'Estendida'];
+    const tipos = ['Não', 'Sim'];
 
     while (true) {
 
@@ -49,7 +49,7 @@ export function main() {
                     quantidade = readlinesync.questionInt("Quantidade: ");
                     valor = readlinesync.questionFloat("Valor (R$): ");
 
-                    let tipo = readlinesync.keyInSelect(tipos, "\nEscolha o tipo:", { cancel: false });
+                    let tipo = readlinesync.keyInSelect(tipos, "\nPossui tamanho?:", { cancel: false });
 
                     if (tipo === 0) {
                         controller.cadastrar(
